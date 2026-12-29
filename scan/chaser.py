@@ -301,10 +301,15 @@ def main():
         report["test"] = None
     (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False))
     state_path.write_text(json.dumps(state, indent=1))
+    name = lambda x: members.get(x, x)
     picks = {"updated": report["updated"], "price_date": today, "last_scan": state["last_scan"], "next_scan": nxt,
-             "hold": [{"sym": s, "name": members.get(s, s)} for s in hold],
+             "hold": [{"sym": s, "name": name(s)} for s in hold],
              "buy": last["buy"], "sell": last["sell"],
-             "action": "buy_sell" if last["sell"] else ("buy" if last["buy"] else "none")}
+             "action": "buy_sell" if last["sell"] else ("buy" if last["buy"] else "none"),
+             "moves": [{"what": "sell", "sym": s, "name": name(s)} for s in last["sell"]]
+                      + [{"what": "buy", "sym": s, "name": name(s)} for s in last["buy"]]
+                      + [{"what": "keep", "sym": s, "name": name(s)} for s in last["hold"]],
+             "scans": [{"date": x["date"], "buy": x["buy"], "sell": x["sell"], "hold": x["hold"]} for x in state["scans"][:8]]}
     picks_path.write_text(json.dumps(picks, indent=1))
     print(json.dumps(picks))
 
