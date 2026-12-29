@@ -26,12 +26,12 @@ HALAL_ETFS = ["SPUS", "SPTE", "SPWO"]
 SAME_COMPANY = {"GOOG": "GOOGL"}   # two share classes of one company count once
 
 
-def get(url, tries=3):
+def get(url, tries=3, timeout=30):
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             last = e
@@ -48,21 +48,23 @@ def norm(name):
 def nasdaq100():
     """Current Nasdaq-100 members: Nasdaq's own list, Wikipedia as a fallback."""
     try:
-        rows = json.loads(get("https://api.nasdaq.com/api/quote/list-type/nasdaq100"))["data"]["data"]["rows"]
+        rows = json.loads(get("https://api.nasdaq.com/api/quote/list-type/nasdaq100", tries=2, timeout=15))["data"]["data"]["rows"]
         out = {r["symbol"].strip().upper(): r["companyName"].strip() for r in rows}
         if len(out) >= 95:
             return out, "Nasdaq.com"
     except Exception as e:  # noqa: BLE001
         print("nasdaq list failed:", e)
     html = get("https://en.wikipedia.org/wiki/Nasdaq-100")
-    tab = html[html.find('id="constituents"'):]
-    tab = tab[:tab.find("</table>")]
+    i = html.find('id="constituents"')
+    tab = html[i:html.find("</table>", i)] if i >= 0 else ""
+    print("wikipedia page", len(html), "table", len(tab))
     out = {}
-    for tr in re.findall(r"<tr>(.*?)</tr>", tab, re.S):
-        cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
-        if len(cells) >= 2:
-            sym, name = (cells[0], cells[1]) if re.fullmatch(r"[A-Z.]{1,6}", cells[0]) else (cells[1], cells[0])
-            out[sym.upper()] = name
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", tab, re.S):
+        cells = [re.sub(r"&amp;", "&", re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+        sym = next((c for c in cells if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", c)), None)
+        name = next((c for c in cells if c and c != sym), None)
+        if sym and name:
+            out[sym] = name
     if len(out) < 95:
         raise RuntimeError(f"Nasdaq-100 list too short ({len(out)})")
     return out, "Wikipedia"
