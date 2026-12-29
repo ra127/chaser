@@ -212,6 +212,9 @@ def rough_test(hist, members, qqq):
             "curve": pts}
 
 
+ABOUT = json.loads((Path(__file__).with_name("about.json")).read_text())
+
+
 def main():
     out_dir, state_path, picks_path = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -230,7 +233,7 @@ def main():
     hist = {}
     t0 = time.time()
     for s in sorted(members):
-        h = history(s.replace(".", "-"), "5y" if s in halal else "1y")
+        h = history(s.replace(".", "-"), "5y")
         if h:
             hist[s] = h
         time.sleep(0.3)
@@ -272,7 +275,7 @@ def main():
         before = [a for d, a, _ in h if since and d <= since]
         after = [a for d, a, _ in h if since and d >= since]
         start = before[-1] if before else (after[0] if after else None)
-        return {"sym": s, "name": members.get(s, s), "ret6m": live_ret.get(s, all_ret.get(s)),
+        return {"sym": s, "name": members.get(s, s), "about": ABOUT.get(s, ""), "ret6m": live_ret.get(s, all_ret.get(s)),
                 "rank": live_rank.index(s) + 1 if s in live_rank else None, "price": price,
                 "since": since, "since_ret": (h[-1][1] / start - 1) if start and h else None,
                 "spark": [round(a, 2) for _, a, _ in h[-130::3]]}
@@ -283,17 +286,26 @@ def main():
         "price_date": today,
         "last_scan": state["last_scan"], "next_scan": nxt,
         "action": {"date": last["date"], "kind": last["kind"], "buy": [info(s) for s in last["buy"]],
-                   "sell": [{"sym": s, "name": members.get(s, s), "ret6m": live_ret.get(s, all_ret.get(s))} for s in last["sell"]],
+                   "sell": [{"sym": s, "name": members.get(s, s), "about": ABOUT.get(s, ""), "ret6m": live_ret.get(s, all_ret.get(s))} for s in last["sell"]],
                    "hold": last["hold"]},
         "holdings": [info(s) for s in hold],
         "live": [info(s) for s in live_rank[:12]],
         "watch_out": [s for s in hold if s not in live_rank[:2]],
-        "not_halal_leaders": [{"sym": s, "name": members[s], "ret6m": all_ret[s]} for s in all_rank[:12] if s in not_halal][:6],
+        "not_halal_leaders": [{"sym": s, "name": members[s], "about": ABOUT.get(s, ""), "ret6m": all_ret[s]} for s in all_rank[:12] if s in not_halal][:6],
         "counts": {"members": len(members), "halal": len(halal), "priced": len(hist)},
         "sources": {"members": list_src, "halal": etfs},
         "excluded": sorted(not_halal),
         "scans": state["scans"][:26],
     }
+    # Comparison only (Rabah, 2026-12-29): the pair the same rule would hold today without the halal filter.
+    plain = [s for s in all_rank if s not in SAME_COMPANY][:2]
+    report["plain"] = [{"sym": s, "name": members.get(s, s), "about": ABOUT.get(s, ""), "ret6m": all_ret.get(s),
+                        "halal": s in halal, "rank": all_rank.index(s) + 1} for s in plain]
+    try:
+        report["test_plain"] = rough_test({s: hist[s] for s in members if s in hist}, [s for s in members if s not in SAME_COMPANY], qqq)
+    except Exception as e:  # noqa: BLE001
+        print("plain test failed", e)
+        report["test_plain"] = None
     try:
         report["test"] = rough_test({s: hist[s] for s in halal if s in hist}, list(halal), qqq)
     except Exception as e:  # noqa: BLE001
@@ -303,7 +315,7 @@ def main():
     state_path.write_text(json.dumps(state, indent=1))
     name = lambda x: members.get(x, x)
     picks = {"updated": report["updated"], "price_date": today, "last_scan": state["last_scan"], "next_scan": nxt,
-             "hold": [{"sym": s, "name": name(s)} for s in hold],
+             "hold": [{"sym": s, "name": name(s), "about": ABOUT.get(s, "")} for s in hold],
              "buy": last["buy"], "sell": last["sell"],
              "action": "buy_sell" if last["sell"] else ("buy" if last["buy"] else "none"),
              "moves": [{"what": "sell", "sym": s, "name": name(s)} for s in last["sell"]]
