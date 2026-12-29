@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1114">
+<meta name="apple-mobile-web-app-title" content="Chaser">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<title>Chaser</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css?v=1">
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+<main class="gate-box">
+<img class="mark" src="icon.svg" alt="">
+<h1>Chaser</h1>
+<p class="muted">Enter your passphrase (the same one as Investments).</p>
+<form id="login" autocomplete="on">
+<label for="u">Username</label>
+<input id="u" name="username" autocomplete="username" value="rabah" required>
+<label for="p">Passphrase</label>
+<input id="p" name="password" type="password" autocomplete="current-password" required autofocus>
+<label class="check"><input id="trust" type="checkbox" checked> Remember this device</label>
+<button type="submit">Unlock</button>
+<p id="msg" class="msg" role="status"></p>
+</form>
+</main>
+</div>
+
+<div id="app" hidden>
+<header class="bar"><div class="bar-in">
+<div class="brand"><img src="icon.svg" alt="">Chaser</div>
+<div class="topbtns"><button id="theme" class="ghost" type="button">Dark</button><button id="lock" class="ghost" type="button">Lock</button></div>
+</div></header>
+
+<div class="wrap">
+<div class="hero">
+<section class="card">
+<p class="eyebrow">Hold now</p>
+<h2>Your two stocks</h2>
+<div class="hold" id="hold"></div>
+<p class="warn" id="warn" hidden></p>
+</section>
+<section class="card move">
+<p class="eyebrow" id="move-when">This fortnight</p>
+<h2>What to do</h2>
+<p class="verdict" id="verdict"></p>
+<ul class="moves" id="moves"></ul>
+<p class="next" id="next"></p>
+</section>
+</div>
+
+<section class="card">
+<p class="eyebrow" id="rank-when">Today</p>
+<h2>Halal leaders, last six months</h2>
+<p class="sub">Halal Nasdaq-100 stocks ranked by total return over six months. The top two (in blue) are what the rule holds after each scan.</p>
+<ol class="rank" id="rank"></ol>
+<p class="note" id="counts"></p>
+</section>
+
+<section class="card">
+<p class="eyebrow">Left out</p>
+<h2>Strong, but not halal</h2>
+<p class="sub">These would rank near the top without the halal rule. They're skipped because no AAOIFI-screened fund holds them.</p>
+<div class="chips" id="nothalal"></div>
+</section>
+
+<section class="card" id="test-card">
+<p class="eyebrow">Rough test</p>
+<h2>The halal version on past data</h2>
+<p class="sub" id="test-sub"></p>
+<div class="stats" id="stats"></div>
+<svg class="chart" id="chart" viewBox="0 0 600 200" role="img" aria-label="Growth of 1 in the halal rule against QQQ"></svg>
+<div class="legend"><span><i style="background:var(--acc)"></i>Halal Chaser</span><span><i style="background:var(--mut)"></i>QQQ</span></div>
+<p class="note">Uses today's halal members only, so stocks that left the index or lost halal status are missing, which makes the result look better than it was. Fills at the scan close, 10 basis points a side, before taxes. A hypothetical test, not a promise.</p>
+</section>
+
+<section class="card">
+<p class="eyebrow">Where to buy</p>
+<h2>Trading 212 (Invest account)</h2>
+<div class="broker">
+<div class="best"><b>Trading 212 Invest:</b> no commission on US stocks, 0.15% currency fee, fractional shares, so you can split the money exactly in half. Each swap costs about 0.3% of the half you move (currency out and back). Use the Invest account only, never CFDs (not halal).</div>
+<div><b>DEGIRO:</b> fine, but a fee per US trade, a 0.25% currency fee and whole shares only, so the two halves won't be equal on a small account.</div>
+<div><b>Patria DIP:</b> good for long holds, poor for this. The DIP gives a tax deduction of up to 48,000 Kč a year, but the money stays locked until you're 60 and 10 years have passed, or you pay the deduction back. Gains inside it are still taxed like normal, so a swap every few weeks gets no 3-year exemption there either.</div>
+<div><b>Portu:</b> ready-made portfolios, no picking of single US stocks, so it can't run this rule.</div>
+</div>
+<p class="note">Tax in Czechia: every sale held under 3 years is taxed (15%), unless all your share sales in the year add up to under 100,000 Kč. This rule sells often, so expect to pay tax on gains. Keep the yearly statement for your tax return.</p>
+</section>
+
+<section class="card">
+<p class="eyebrow">The rule</p>
+<h2>How Chaser works</h2>
+<ol class="steps">
+<li>Every other Friday, rank the Nasdaq-100 stocks by total return over the last six months.</li>
+<li>Keep only halal stocks: held by an AAOIFI-screened fund (SP Funds SPUS, SPTE or SPWO; AAOIFI is the standard Zoya uses).</li>
+<li>Hold the two strongest, equal money in each. Two stocks is the whole portfolio.</li>
+<li>At the next scan, sell a stock that dropped out of the top two and buy the one that replaced it. No stops, no cash, always in the two leaders.</li>
+</ol>
+<p class="sub">Trade on the next market day after a scan (a scan is done after Friday's close, so buy or sell on Monday). Double-check a new pick in the Zoya app before you buy.</p>
+<p class="note"><b>Read before you use it:</b> with only two stocks, the original rule fell 66% at its worst (2008). The sheet's 27.6% a year is an upper bound on the full Nasdaq-100, and the halal filter changes which stocks it can pick, so those results don't carry over. Information, not financial advice.</p>
+</section>
+
+<section class="card">
+<p class="eyebrow">History</p>
+<h2>Past scans</h2>
+<table><thead><tr><th>Scan</th><th>Bought</th><th>Sold</th><th>Kept</th></tr></thead><tbody id="scans"></tbody></table>
+<p class="note" id="updated"></p>
+</section>
+</div>
+</div>
+
+<script src="crypto.js?v=1"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'class' ? e.className = v : e.setAttribute(k, v); e.append(...kids.filter(k => k != null && k !== false)); return e; };
+const pct = (x, d = 1) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(d) + '%';
+const cls = x => x == null ? '' : x >= 0 ? 'up' : 'down';
+const day = s => s ? new Date(s + 'T12:00').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}) : '';
+const dayY = s => s ? new Date(s + 'T12:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+
+function render(d) {
+  const newSyms = new Set(d.action.buy.map(b => b.sym));
+  $('hold').replaceChildren(...d.holdings.map(h => el('div', {class: 'pick' + (newSyms.has(h.sym) ? ' new' : '')},
+    newSyms.has(h.sym) ? el('span', {class: 'tag'}, 'New') : null,
+    el('div', {class: 'tk'}, h.sym),
+    el('div', {class: 'nm'}, h.name),
+    el('div', {class: 'row'}, el('span', {class: 'muted'}, '6 months'), el('b', {class: 'num ' + cls(h.ret6m)}, pct(h.ret6m))),
+    el('div', {class: 'row'}, el('span', {class: 'muted'}, 'Since ' + day(h.since)), el('b', {class: 'num ' + cls(h.since_ret)}, pct(h.since_ret))),
+    el('div', {class: 'row'}, el('span', {class: 'muted'}, 'Rank today'), el('b', {class: 'num'}, h.rank ? '#' + h.rank : '–')))));
+  const w = d.watch_out || [];
+  $('warn').hidden = !w.length;
+  if (w.length) $('warn').textContent = `${w.join(' and ')} ${w.length > 1 ? 'have' : 'has'} slipped out of the top two since the last scan. Nothing to do until the next scan on ${day(d.next_scan)}.`;
+
+  const a = d.action, start = a.kind === 'start';
+  $('move-when').textContent = (start ? 'Start · ' : 'Scan · ') + dayY(a.date);
+  const items = [...a.sell.map(s => ['sell', s]), ...a.buy.map(b => ['buy', b]), ...a.hold.map(s => ['keep', {sym: s, name: (d.holdings.find(h => h.sym === s) || {}).name}])];
+  const v = $('verdict');
+  if (start) { v.textContent = 'Buy both'; v.className = 'verdict'; }
+  else if (!a.buy.length && !a.sell.length) { v.textContent = 'No action'; v.className = 'verdict none'; }
+  else { v.textContent = a.buy.length === 2 ? 'Swap both' : 'Swap one'; v.className = 'verdict'; }
+  $('moves').replaceChildren(...items.map(([k, s]) => el('li', {}, el('span', {class: 'what ' + k}, k === 'keep' ? 'Keep' : k === 'buy' ? 'Buy' : 'Sell'), el('span', {class: 'sym'}, s.sym), el('span', {class: 'nm'}, s.name || ''))));
+  $('next').replaceChildren('Next scan ', el('b', {}, day(d.next_scan)), ' after the close. ', a.buy.length ? 'Equal money in each.' : '');
+
+  $('rank-when').textContent = 'Prices of ' + dayY(d.price_date);
+  const max = Math.max(...d.live.map(r => Math.abs(r.ret6m || 0)), 0.01);
+  $('rank').replaceChildren(...d.live.map((r, i) => el('li', {class: i < 2 ? 'top' : ''},
+    el('span', {class: 'pos num'}, i + 1), el('span', {class: 'sym'}, r.sym),
+    el('span', {class: 'bar-w'}, (() => { const b = el('i'); b.style.width = Math.max(2, Math.abs(r.ret6m || 0) / max * 100) + '%'; return b; })()),
+    el('span', {class: 'pct num ' + cls(r.ret6m)}, pct(r.ret6m)), el('span', {class: 'nm'}, r.name))));
+  $('counts').textContent = `${d.counts.halal} of ${d.counts.members} Nasdaq-100 stocks pass the halal screen (${d.sources.halal.join(', ')} holdings). Members from ${d.sources.members}, prices from Yahoo Finance.`;
+  $('nothalal').replaceChildren(...(d.not_halal_leaders.length ? d.not_halal_leaders.map(r => el('span', {}, el('b', {}, r.sym), ' ', pct(r.ret6m, 0))) : [el('span', {}, 'None near the top right now')]));
+
+  const t = d.test;
+  $('test-card').hidden = !t;
+  if (t) {
+    $('test-sub').textContent = `Every other Friday from ${dayY(t.from)} to ${dayY(t.to)} (${t.years} years), holding the two halal leaders.`;
+    const st = [['A year', pct(t.cagr)], ['QQQ a year', pct(t.qqq_cagr)], ['Deepest fall', pct(t.max_dd, 0)], ['QQQ deepest fall', pct(t.qqq_max_dd, 0)]];
+    $('stats').replaceChildren(...st.map(([k, v]) => el('div', {class: 'stat'}, el('div', {class: 'k'}, k), el('div', {class: 'v num'}, v))));
+    const pts = t.curve, vals = pts.flatMap(p => [p.v, p.q]).filter(x => x), lo = Math.log(Math.min(...vals)), hi = Math.log(Math.max(...vals));
+    const X = i => 8 + i / (pts.length - 1) * 584, Y = v => 190 - (Math.log(v) - lo) / (hi - lo || 1) * 180;
+    const line = (k, c, wdt) => `<path d="${pts.filter(p => p[k]).map((p, i) => (i ? 'L' : 'M') + X(pts.indexOf(p)).toFixed(1) + ' ' + Y(p[k]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${wdt}" stroke-linejoin="round"/>`;
+    $('chart').innerHTML = `<line x1="8" x2="592" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--line)"/>` + line('q', 'var(--mut)', 1.6) + line('v', 'var(--acc)', 2.4);
+  }
+
+  $('scans').replaceChildren(...d.scans.map(s => el('tr', {}, el('td', {}, dayY(s.date) + (s.kind === 'start' ? ' (start)' : '')), el('td', {}, s.buy.join(', ') || '–'), el('td', {}, s.sell.join(', ') || '–'), el('td', {}, s.hold.join(', ') || '–'))));
+  $('updated').textContent = 'Checked after every US market close. Last check ' + new Date(d.updated).toLocaleString('en-GB', {dateStyle: 'medium', timeStyle: 'short'}) + '.';
+  $('gate').hidden = true; $('app').hidden = false;
+}
+
+async function fetchJSON(u) { const r = await fetch(u + '?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+
+async function boot() {
+  const saved = await store.get();
+  if (saved) {
+    try { render(await decryptData(saved, await fetchJSON('data.enc.json'))); return; }
+    catch { await store.clear(); }
+  }
+  $('gate').hidden = false;
+}
+
+$('login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('msg'); msg.textContent = 'Unlocking...';
+  let priv;
+  try { priv = await unlockPrivateKey(await fetchJSON('keys.json'), $('p').value); }
+  catch { msg.textContent = 'Wrong passphrase.'; return; }
+  try {
+    const data = await decryptData(priv, await fetchJSON('data.enc.json'));
+    if ($('trust').checked) await store.put(priv); else await store.clear();
+    msg.textContent = ''; render(data);
+  } catch { msg.textContent = 'Unlocked, but the data didn\'t load. The first scan may still be running. Try again in a few minutes.'; }
+});
+
+$('lock').addEventListener('click', async () => { await store.clear(); $('app').hidden = true; $('p').value = ''; $('gate').hidden = false; });
+const themeBtn = $('theme');
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+const syncTheme = () => { themeBtn.textContent = isDark() ? 'Light' : 'Dark'; };
+themeBtn.addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch {} syncTheme(); });
+syncTheme();
+boot();
+}
+</script>
+</body>
+</html>
