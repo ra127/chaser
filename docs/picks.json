@@ -1,0 +1,22 @@
+{
+ "updated": "2026-12-29T14:54+00:00",
+ "price_date": "2026-12-29",
+ "last_scan": "2026-12-29",
+ "next_scan": "2027-01-08",
+ "hold": [
+  {
+   "sym": "REGN",
+   "name": "Regeneron Pharmaceuticals"
+  },
+  {
+   "sym": "SHOP",
+   "name": "Shopify"
+  }
+ ],
+ "buy": [
+  "REGN",
+  "SHOP"
+ ],
+ "sell": [],
+ "action": "buy"
+}
