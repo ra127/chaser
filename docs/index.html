@@ -12,7 +12,7 @@
 <title>Chaser</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
@@ -55,6 +55,15 @@
 <p class="next" id="next"></p>
 </section>
 </div>
+
+<section class="card" id="plain-card">
+<p class="eyebrow">For comparison only</p>
+<h2>Without the halal filter</h2>
+<p class="sub" id="plain-sub"></p>
+<div class="hold" id="plain"></div>
+<table class="cmp"><thead><tr><th></th><th>Your halal pair</th><th>Without filter</th><th>QQQ</th></tr></thead><tbody id="cmp"></tbody></table>
+<p class="note">The rough tests use today's members only, so both look better than they were. Stocks that aren't halal are shown to compare, never as a pick.</p>
+</section>
 
 <section class="card">
 <p class="eyebrow" id="rank-when">Today</p>
@@ -131,6 +140,7 @@ function render(d) {
     newSyms.has(h.sym) ? el('span', {class: 'tag'}, 'New') : null,
     el('div', {class: 'tk'}, h.sym),
     el('div', {class: 'nm'}, h.name),
+    h.about ? el('div', {class: 'ab'}, h.about) : null,
     el('div', {class: 'row'}, el('span', {class: 'muted'}, '6 months'), el('b', {class: 'num ' + cls(h.ret6m)}, pct(h.ret6m))),
     el('div', {class: 'row'}, el('span', {class: 'muted'}, 'Since ' + day(h.since)), el('b', {class: 'num ' + cls(h.since_ret)}, pct(h.since_ret))),
     el('div', {class: 'row'}, el('span', {class: 'muted'}, 'Rank today'), el('b', {class: 'num'}, h.rank ? '#' + h.rank : '–')))));
@@ -148,12 +158,30 @@ function render(d) {
   $('moves').replaceChildren(...items.map(([k, s]) => el('li', {}, el('span', {class: 'what ' + k}, k === 'keep' ? 'Keep' : k === 'buy' ? 'Buy' : 'Sell'), el('span', {class: 'sym'}, s.sym), el('span', {class: 'nm'}, s.name || ''))));
   $('next').replaceChildren('Next scan ', el('b', {}, day(d.next_scan)), ' after the close. ', a.buy.length ? 'Equal money in each.' : '');
 
+  const pl = d.plain || [], hs = d.holdings.map(h => h.sym);
+  $('plain-card').hidden = !pl.length;
+  if (pl.length) {
+    const same = pl.every(x => hs.includes(x.sym));
+    $('plain-sub').textContent = same ? 'Today the rule would pick the same two stocks without the halal filter.' : 'The two stocks the same rule would hold today if halal didn\'t matter, ranked across all ' + d.counts.members + ' Nasdaq-100 stocks.';
+    $('plain').replaceChildren(...pl.map(x => el('div', {class: 'pick plain'},
+      el('span', {class: 'tag ' + (x.halal ? 'ok' : 'no')}, x.halal ? 'Halal' : 'Not halal'),
+      el('div', {class: 'tk'}, x.sym), el('div', {class: 'nm'}, x.name), x.about ? el('div', {class: 'ab'}, x.about) : null,
+      el('div', {class: 'row'}, el('span', {class: 'muted'}, '6 months'), el('b', {class: 'num ' + cls(x.ret6m)}, pct(x.ret6m))),
+      el('div', {class: 'row'}, el('span', {class: 'muted'}, 'Rank, all stocks'), el('b', {class: 'num'}, '#' + x.rank)))));
+    const avg = a => a.length ? a.reduce((s, x) => s + (x.ret6m || 0), 0) / a.length : null;
+    const t1 = d.test || {}, t2 = d.test_plain || {};
+    const rows = [['6 months, average of the pair', pct(avg(d.holdings)), pct(avg(pl)), '–'],
+      ['Rough test, a year', pct(t1.cagr), pct(t2.cagr), pct(t1.qqq_cagr)],
+      ['Rough test, deepest fall', pct(t1.max_dd, 0), pct(t2.max_dd, 0), pct(t1.qqq_max_dd, 0)]];
+    $('cmp').replaceChildren(...rows.map(r => el('tr', {}, ...r.map((c, i) => el(i ? 'td' : 'th', {class: i ? 'num' : ''}, c)))));
+  }
+
   $('rank-when').textContent = 'Prices of ' + dayY(d.price_date);
   const max = Math.max(...d.live.map(r => Math.abs(r.ret6m || 0)), 0.01);
   $('rank').replaceChildren(...d.live.map((r, i) => el('li', {class: i < 2 ? 'top' : ''},
     el('span', {class: 'pos num'}, i + 1), el('span', {class: 'sym'}, r.sym),
     el('span', {class: 'bar-w'}, (() => { const b = el('i'); b.style.width = Math.max(2, Math.abs(r.ret6m || 0) / max * 100) + '%'; return b; })()),
-    el('span', {class: 'pct num ' + cls(r.ret6m)}, pct(r.ret6m)), el('span', {class: 'nm'}, r.name))));
+    el('span', {class: 'pct num ' + cls(r.ret6m)}, pct(r.ret6m)), el('span', {class: 'nm'}, r.name + (r.about ? ' · ' + r.about : '')))));
   $('counts').textContent = `${d.counts.halal} of ${d.counts.members} Nasdaq-100 stocks pass the halal screen (${d.sources.halal.join(', ')} holdings). Members from ${d.sources.members}, prices from Yahoo Finance.`;
   $('nothalal').replaceChildren(...(d.not_halal_leaders.length ? d.not_halal_leaders.map(r => el('span', {}, el('b', {}, r.sym), ' ', pct(r.ret6m, 0))) : [el('span', {}, 'None near the top right now')]));
 
