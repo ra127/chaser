@@ -55,16 +55,18 @@ def nasdaq100():
     except Exception as e:  # noqa: BLE001
         print("nasdaq list failed:", e)
     html = get("https://en.wikipedia.org/wiki/Nasdaq-100")
-    i = html.find('id="constituents"')
-    tab = html[i:html.find("</table>", i)] if i >= 0 else ""
-    print("wikipedia page", len(html), "table", len(tab))
     out = {}
-    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", tab, re.S):
-        cells = [re.sub(r"&amp;", "&", re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
-        sym = next((c for c in cells if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", c)), None)
-        name = next((c for c in cells if c and c != sym), None)
-        if sym and name:
-            out[sym] = name
+    for tab in re.findall(r"<table[^>]*>(.*?)</table>", html, re.S):   # the members table is the one with ~100 tickers
+        rows = {}
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", tab, re.S):
+            cells = [re.sub(r"&amp;", "&", re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+            sym = next((c for c in cells[:3] if re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", c)), None)
+            name = next((c for c in cells if c and c != sym), None)
+            if sym and name:
+                rows[sym] = name
+        if len(rows) > len(out) and len(rows) <= 110:
+            out = rows
+    print("wikipedia page", len(html), "rows", len(out))
     if len(out) < 95:
         raise RuntimeError(f"Nasdaq-100 list too short ({len(out)})")
     return out, "Wikipedia"
