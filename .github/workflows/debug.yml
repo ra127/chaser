@@ -9,6 +9,6 @@ jobs:
       - run: |
           curl -s -A "Mozilla/5.0" https://en.wikipedia.org/wiki/Nasdaq-100 > w.html
           python3 -c "
-          s=open('w.html').read(); i=s.find('>ADBE<'); print(s[i-1500:i+400])"
+          s=open('w.html').read(); import re; i=s.find('Adobe'); print(i, s.count('<table')); print(s[i-1200:i+600])"
           curl -s -m 20 -A "Mozilla/5.0" -o s.csv -w "%{http_code}\n" https://www.sp-funds.com/wp-content/uploads/data/TidalFG_Holdings_SPUS.csv; head -3 s.csv; wc -l s.csv
           curl -s -m 20 -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5d&interval=1d" | head -c 300
