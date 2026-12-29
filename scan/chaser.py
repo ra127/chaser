@@ -26,11 +26,11 @@ HALAL_ETFS = ["SPUS", "SPTE", "SPWO"]
 SAME_COMPANY = {"GOOG": "GOOGL"}   # two share classes of one company count once
 
 
-def get(url, tries=3, timeout=30):
+def get(url, tries=3, timeout=30, ua=None):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA)
+            req = urllib.request.Request(url, headers={**UA, "User-Agent": ua} if ua else UA)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
@@ -115,7 +115,7 @@ def history(sym, rng="2y"):
     """Daily closes adjusted for dividends and splits (total return), from Yahoo's chart API."""
     for host in ("query1", "query2"):
         try:
-            j = json.loads(get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d&events=div%2Csplits"))
+            j = json.loads(get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d&events=div%2Csplits", tries=2, ua="Mozilla/5.0"))
             res = j["chart"]["result"][0]
             ts = res["timestamp"]
             adj = res["indicators"]["adjclose"][0]["adjclose"]
