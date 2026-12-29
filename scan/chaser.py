@@ -228,12 +228,14 @@ def main():
     print(f"{len(members)} members, {len(halal)} halal, from {list_src} and {etfs}")
 
     hist = {}
+    t0 = time.time()
     for s in sorted(members):
         h = history(s.replace(".", "-"), "5y" if s in halal else "1y")
         if h:
             hist[s] = h
         time.sleep(0.3)
     qqq = history("QQQ", "5y")
+    print("prices", len(hist), round(time.time() - t0), "s")
     if len(hist) < 0.9 * len(members):
         raise RuntimeError(f"prices for only {len(hist)} of {len(members)} stocks")
     today = max(h[-1][0] for h in hist.values())
